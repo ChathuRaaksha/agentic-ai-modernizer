@@ -1,0 +1,24 @@
+services:
+  - name: user-service
+    packages:
+      - user
+      - auth
+    db: postgres
+    events:
+      - user.created
+      - user.updated
+  - name: order-service
+    packages:
+      - order
+      - cart
+    db: postgres
+    events:
+      - order.placed
+      - order.shipped
+  - name: notification-service
+    packages:
+      - notification
+      - email
+    db: null
+    events:
+      - notification.sent

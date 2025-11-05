@@ -1,0 +1,247 @@
+{
+  "name": "Clone_Transform_Check",
+  "nodes": [
+    {
+      "parameters": {
+        "command": "#!/bin/sh\nset -e\n\n# Use environment variables directly\nREPO_URL=\"${LEGACY_REPO_URL}\"\nBRANCH=\"${LEGACY_BRANCH}\"\nWORK_DIR=\"${WORKDIR}\"\nTOKEN=\"${GITHUB_TOKEN}\"\n\n# Convert SSH URLs to HTTPS to avoid host key verification issues\ncase \"$REPO_URL\" in\n  git@github.com:*)\n    REPO_PATH=${REPO_URL#git@github.com:}\n    REPO_URL=\"https://github.com/${REPO_PATH}\"\n    ;;\nesac\n\n# Ensure URL ends with .git (GitHub only)\ncase \"$REPO_URL\" in\n  https://github.com/*)\n    case \"$REPO_URL\" in\n      *.git) : ;;\n      *) REPO_URL=\"${REPO_URL}.git\";\n      ;;\n    esac\n    ;;\nesac\n\n# Decide auth method (no token in URL; use header if token present)\nUSE_HEADER_AUTH=\"\"\nif [ -n \"${TOKEN}\" ]; then\n  case \"$REPO_URL\" in\n    https://github.com/*)\n      USE_HEADER_AUTH=\"1\"\n      ;;\n    *)\n      ;;\n  esac\nfi\n\n# Prepare target directory\nrm -rf \"${WORK_DIR}\"\nmkdir -p \"${WORK_DIR}\"\ncd \"${WORK_DIR}\"\n\n# Clone (no global git config)\nif [ -n \"${USE_HEADER_AUTH}\" ]; then\n  auth_b64=$(printf 'x-access-token:%s' \"${TOKEN}\" | base64 | tr -d '\\n')\n  if [ -n \"${BRANCH}\" ]; then\n    git -c \"http.extraheader=Authorization: Basic ${auth_b64}\" clone --depth=1 --branch \"${BRANCH}\" \"${REPO_URL}\" legacy\n  else\n    git -c \"http.extraheader=Authorization: Basic ${auth_b64}\" clone --depth=1 \"${REPO_URL}\" legacy\n  fi\nelse\n  if [ -n \"${BRANCH}\" ]; then\n    git clone --depth=1 --branch \"${BRANCH}\" \"${REPO_URL}\" legacy\n  else\n    git clone --depth=1 \"${REPO_URL}\" legacy\n  fi\nfi\n\nif [ -d \"legacy\" ]; then\n  echo \"success\"\n  #ls -la legacy/ | head -10\nelse\n  echo \"fail\"\n  exit 1\nfi\n"
+      },
+      "id": "11674b0a-33c3-4a37-90ee-c311d897d206",
+      "name": "Clone Repository",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -112
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1104,
+        -112
+      ],
+      "id": "306994ae-3345-4c88-ad94-2e69f8ae726d",
+      "name": "Start"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e086729a-a8cb-41d5-bb10-11c612b92d22",
+              "name": "source_folder",
+              "value": "={{$env.WORKDIR}}/legacy",
+              "type": "string"
+            },
+            {
+              "id": "095c1f66-742a-4c24-93d4-ddb22299216d",
+              "name": "target_version",
+              "value": "JAVA_17",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "37052cee-f993-4e88-adb5-d5cdc3b6be46",
+      "name": "Transform Params",
+      "notesInFlow": true,
+      "notes": "target_v: JAVA_17 or JAVA_21"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3fd9ef69-c490-4066-947d-8df41f71103e",
+              "leftValue": "={{ $json.stdout }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        -112
+      ],
+      "id": "6d16ef0c-ce44-4977-b643-b145c857ac02",
+      "name": "Is Repo Cloned?"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "LEGACY_REPO_URL",
+              "value": "={{$env.LEGACY_REPO_URL}}"
+            },
+            {
+              "name": "LEGACY_BRANCH",
+              "value": "={{$env.LEGACY_BRANCH}}"
+            },
+            {
+              "name": "WORKDIR",
+              "value": "={{$env.WORKDIR}}"
+            },
+            {
+              "name": "STACK",
+              "value": "={{$env.STACK}}"
+            },
+            {
+              "name": "SERVICE_NAME",
+              "value": "={{$env.SERVICE_NAME}}"
+            },
+            {
+              "name": "PACKAGE_ROOT",
+              "value": "={{$env.PACKAGE_ROOT}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d9cada3-a237-4b5a-beb6-7b6fbfab2d2a",
+      "name": "Legacy Code Params",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "command": "case \"$(whoami)\" in\n  root)\n    ;;\n  *)\n    su root\n    ;;\nesac\n\nsource qct-cli/bin/activate\nqct history"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -128
+      ],
+      "id": "0502d735-4a7d-487c-bc5c-6f4bf9f33782",
+      "name": "qct history1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "command": "=case \"$(whoami)\" in\n  root)\n    ;;\n  *)\n    su root\n    ;;\nesac\n\nsource qct-cli/bin/activate\n\nqct transform --source_folder {{ $json.source_folder }} --target_version {{ $json.target_version }} --no-interactive"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -128
+      ],
+      "id": "5ed530f3-6b00-464b-9826-f29d8b1c14f1",
+      "name": "qct transform"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Legacy Code Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clone Repository": {
+      "main": [
+        [
+          {
+            "node": "Is Repo Cloned?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Params": {
+      "main": [
+        [
+          {
+            "node": "qct transform",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Repo Cloned?": {
+      "main": [
+        [
+          {
+            "node": "Transform Params",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Legacy Code Params": {
+      "main": [
+        [
+          {
+            "node": "Clone Repository",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "qct history1": {
+      "main": [
+        []
+      ]
+    },
+    "qct transform": {
+      "main": [
+        [
+          {
+            "node": "qct history1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b3c0432e-f858-4cca-bcb7-f22020f6599c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "712be5f78242000788fda98558ac4c4302491b2e80d242b01aa2d04d171d3813"
+  },
+  "id": "UpcDtO8Kk16dDSU0",
+  "tags": []
+}

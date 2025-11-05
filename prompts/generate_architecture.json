@@ -1,0 +1,9 @@
+{
+  "system_prompt": "You are an expert software architect specializing in system design and architecture visualization using Mermaid diagrams.",
+  "user_prompt": "Based on the codebase analysis, generate detailed Mermaid architecture diagrams that clearly show:\n\n1. **Current Monolithic Architecture**:\n   - Client connections\n   - API Gateway/Load Balancer if present\n   - Application server\n   - Database connections\n   - External services\n\n2. **Proposed Microservices Architecture**:\n   - API Gateway pattern\n   - Individual microservices\n   - Inter-service communication\n   - Database per service pattern\n   - Message queues/Event bus if needed\n   - Service discovery\n\n3. **Database ER Diagram**:\n   - All tables and their columns\n   - Primary and foreign keys\n   - Relationships between tables",
+  "mermaid_templates": {
+    "monolith": "graph LR\n    Client((Client))\n    LB[Load Balancer]\n    App[Application Server]\n    DB[(Database)]\n    Client --> LB\n    LB --> App\n    App --> DB",
+    "microservices": "graph LR\n    Client((Client))\n    Gateway[API Gateway]\n    Client --> Gateway\n    subgraph Services\n        Service1[Service 1]\n        Service2[Service 2]\n        ServiceN[Service N]\n    end\n    Gateway --> Service1\n    Gateway --> Service2\n    Gateway --> ServiceN\n    DB1[(DB 1)]\n    DB2[(DB 2)]\n    Service1 --> DB1\n    Service2 --> DB2",
+    "er_diagram": "erDiagram\n    TABLE1 {\n        int id PK\n        string name\n        datetime created_at\n    }\n    TABLE2 {\n        int id PK\n        int table1_id FK\n        string data\n    }\n    TABLE1 ||--o{ TABLE2 : has"
+  }
+}

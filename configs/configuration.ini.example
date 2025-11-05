@@ -1,0 +1,14 @@
+[java-home]
+java_8 = /usr/lib/jvm/java-8-openjdk
+java_11 = /usr/lib/jvm/java-11-openjdk
+java_17 = /usr/lib/jvm/java-17-openjdk
+java_21 = /usr/lib/jvm/java-21-openjdk
+
+[authentication]
+directory_start_url = https://YOUR_DIRECTORY_START_URL.awsapps.com/start
+region = us-east-1
+oidc_endpoint = https://oidc.us-east-1.amazonaws.com/
+
+[telemetry]
+telemetry_enabled = N
+

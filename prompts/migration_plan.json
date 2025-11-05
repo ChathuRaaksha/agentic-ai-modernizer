@@ -1,0 +1,18 @@
+{
+  "system_prompt": "You are a cloud migration expert with extensive experience in modernizing legacy applications to cloud-native architectures.",
+  "user_prompt": "Create a comprehensive migration plan for transforming the monolithic application into microservices.\n\nThe plan should include:\n\n1. **Phase 1 - Assessment & Preparation**\n   - Current state analysis\n   - Risk assessment\n   - Team training requirements\n   - Tool selection\n\n2. **Phase 2 - Foundation Setup**\n   - CI/CD pipeline setup\n   - Container orchestration platform\n   - Service mesh configuration\n   - Monitoring and logging infrastructure\n\n3. **Phase 3 - Service Extraction**\n   - Service extraction order (start with least coupled)\n   - Database decomposition strategy\n   - API gateway implementation\n   - Service discovery setup\n\n4. **Phase 4 - Data Migration**\n   - Database splitting strategy\n   - Data synchronization approach\n   - Transaction management\n\n5. **Phase 5 - Testing & Validation**\n   - Testing strategy\n   - Performance benchmarks\n   - Rollback procedures\n\n6. **Phase 6 - Production Deployment**\n   - Deployment strategy (blue-green, canary, etc.)\n   - Traffic routing\n   - Monitoring and alerts\n\n7. **Timeline & Milestones**\n   - Estimated duration for each phase\n   - Key milestones and checkpoints",
+  "migration_strategies": {
+    "strangler_fig": "Gradually replace parts of the monolith",
+    "branch_by_abstraction": "Create abstraction layer before extraction",
+    "parallel_run": "Run new and old systems in parallel",
+    "big_bang": "Complete rewrite (not recommended)"
+  },
+  "best_practices": [
+    "Start with the edges (least coupled components)",
+    "Maintain backwards compatibility",
+    "Implement comprehensive monitoring before migration",
+    "Use feature flags for gradual rollout",
+    "Keep the monolith deployable throughout the process",
+    "Document all architectural decisions"
+  ]
+}

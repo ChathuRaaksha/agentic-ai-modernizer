@@ -1,0 +1,33 @@
+The following fields are required in the YAML file:
+name - The name of the dependency upgrade file.
+description (optional) - A description of the dependency upgrade file, and for which transformation.
+dependencyManagement - Contains the list of dependencies and plugins to upgrade.
+dependencies - Contains the name and version of the libraries to upgrade.
+plugins - Contains the names and versions of the plugins to upgrade.
+identifier - The name of the library, plugin, or other dependency.
+targetVersion - The version of the dependency to upgrade to.
+versionProperty (optional) - The version of the dependency you're defining, as set with the properties tag in your application's pom.xml file.
+originType - Whether the dependency is first or third party, specified by either FIRST_PARTY or THIRD_PARTY.
+
+Following is an example of a dependency upgrade YAML file:
+```
+name: dependency-upgrade
+description: "Custom dependency version management for Java migration from JDK 8/11/17 to JDK 17/21"
+  
+dependencyManagement:
+  dependencies:
+    - identifier: "com.example:library1"
+      targetVersion: "2.1.0"
+      versionProperty: "library1.version"  # Optional
+      originType: "FIRST_PARTY"   
+  
+    - identifier: "com.example:library2"
+      targetVersion: "3.0.0"
+      originType: "THIRD_PARTY"
+  
+  plugins:
+    - identifier: "com.example.plugin"
+      targetVersion: "1.2.0"
+      versionProperty: "plugin.version"  # Optional
+      originType: "THIRD_PARTY"
+```

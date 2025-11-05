@@ -1,0 +1,57 @@
+{
+  "analysis": {
+    "total_packages": 3,
+    "total_controllers": 1,
+    "total_repositories": 1,
+    "total_services": 1,
+    "total_entities": 0
+  },
+  "services": [
+    {
+      "name": "order-service",
+      "packages": [
+        "order"
+      ],
+      "db": null,
+      "events": [
+        "order.created",
+        "order.updated"
+      ],
+      "controllers": 0,
+      "repositories": 0,
+      "services": 1,
+      "entities": 0
+    },
+    {
+      "name": "product-service",
+      "packages": [
+        "product"
+      ],
+      "db": "postgres",
+      "events": [],
+      "controllers": 0,
+      "repositories": 1,
+      "services": 0,
+      "entities": 0
+    },
+    {
+      "name": "user-service",
+      "packages": [
+        "user"
+      ],
+      "db": null,
+      "events": [],
+      "controllers": 1,
+      "repositories": 0,
+      "services": 0,
+      "entities": 0
+    }
+  ],
+  "recommendations": [
+    "Consider implementing API Gateway for service routing",
+    "Use event-driven architecture for inter-service communication",
+    "Implement distributed tracing for observability",
+    "Consider CQRS pattern for read-heavy services",
+    "Implement circuit breakers for resilience"
+  ]
+}

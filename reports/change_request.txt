@@ -1,0 +1,4 @@
+rename: user-service -> account-service
+add_service: payment-service
+connect: payment-service -> DB
+remove_edge: notification_service -> MQ

@@ -1,0 +1,56 @@
+{
+  "name": "Simple Variable Test",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "TEST_VAR",
+              "value": "Hello World"
+            },
+            {
+              "name": "LEGACY_REPO_URL", 
+              "value": "https://github.com/shibbirmcc/agentic-ai-hackaton-legacy-monolith-service.git"
+            },
+            {
+              "name": "WORKDIR",
+              "value": "/tmp/test"
+            }
+          ]
+        }
+      },
+      "id": "setVars",
+      "name": "Set Test Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "command": "echo \"Test variable: {{$json.TEST_VAR}}\"\necho \"Repo URL: {{$json.LEGACY_REPO_URL}}\"\necho \"Work dir: {{$json.WORKDIR}}\"\necho \"All variables working!\""
+      },
+      "id": "testVars",
+      "name": "Test Variable Substitution",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [600, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Set Test Variables", "type": "main", "index": 0 }]]
+    },
+    "Set Test Variables": {
+      "main": [[{ "node": "Test Variable Substitution", "type": "main", "index": 0 }]]
+    }
+  }
+}

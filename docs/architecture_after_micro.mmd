@@ -1,0 +1,20 @@
+```mermaid
+graph LR
+  Client((Client))
+  Gateway[API Gateway]
+    payment[payment]
+  Client --> Gateway
+  user_service[user-service]
+  order_service[order-service]
+  notification_service[notification-service]
+  Gateway --> user_service
+  Gateway --> order_service
+  Gateway --> notification_service
+  DB_user[(DB: postgres)]
+  DB_order[(DB: postgres)]
+  user_service --> DB_user
+  order_service --> DB_order
+  MQ[(Message Queue)]
+  user_service -->|publishes| MQ
+  order_service -->|publishes| MQ
+```

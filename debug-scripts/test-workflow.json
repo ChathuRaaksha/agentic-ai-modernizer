@@ -1,0 +1,83 @@
+{
+  "name": "Test Clone - Simple",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "LEGACY_REPO_URL",
+              "value": "https://github.com/shibbirmcc/agentic-ai-hackaton-legacy-monolith-service.git"
+            },
+            {
+              "name": "LEGACY_BRANCH",
+              "value": "master"
+            },
+            {
+              "name": "WORKDIR",
+              "value": "/tmp/modernizer"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set",
+      "name": "Set Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Debug: Show what we have\nconsole.log('Input data:', JSON.stringify($input.all()[0].json, null, 2));\n\n// Also try to read from environment\nconsole.log('\\nEnvironment variables:');\nconsole.log('From env - LEGACY_REPO_URL:', $env.LEGACY_REPO_URL);\nconsole.log('From env - WORKDIR:', $env.WORKDIR);\n\nreturn $input.all();"
+      },
+      "id": "debug",
+      "name": "Debug Variables",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "command": "echo \"Testing with hardcoded values first...\"\necho \"Creating directory: /tmp/modernizer\"\nmkdir -p /tmp/modernizer\ncd /tmp/modernizer\necho \"Current directory: $(pwd)\"\necho \"Cloning repository...\"\ngit clone --depth=1 --branch master https://github.com/shibbirmcc/agentic-ai-hackaton-legacy-monolith-service.git test-legacy\necho \"Clone successful!\"\nls -la test-legacy/"
+      },
+      "id": "testClone",
+      "name": "Test Clone (Hardcoded)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "command": "echo \"Now testing with variables from previous node...\"\necho \"WORKDIR: {{$json.WORKDIR}}\"\necho \"REPO: {{$json.LEGACY_REPO_URL}}\"\necho \"BRANCH: {{$json.LEGACY_BRANCH}}\"\n\nrm -rf {{$json.WORKDIR}}\nmkdir -p {{$json.WORKDIR}}\ncd {{$json.WORKDIR}}\ngit clone --depth=1 --branch {{$json.LEGACY_BRANCH}} {{$json.LEGACY_REPO_URL}} legacy\necho \"Clone with variables successful!\""
+      },
+      "id": "cloneWithVars",
+      "name": "Clone with Variables",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Set Variables", "type": "main", "index": 0 }]]
+    },
+    "Set Variables": {
+      "main": [[{ "node": "Debug Variables", "type": "main", "index": 0 }]]
+    },
+    "Debug Variables": {
+      "main": [[{ "node": "Test Clone (Hardcoded)", "type": "main", "index": 0 }]]
+    },
+    "Test Clone (Hardcoded)": {
+      "main": [[{ "node": "Clone with Variables", "type": "main", "index": 0 }]]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agentic-modernizer-n8n:latest
+    container_name: agentic-modernizer-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER:-admin}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD:-password}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=http://localhost:5678/
+      # Environment variables for the workflow
+      - LEGACY_REPO_URL=${LEGACY_REPO_URL}
+      - LEGACY_BRANCH=${LEGACY_BRANCH}
+      - WORKDIR=${WORKDIR}
+      - STACK=${STACK}
+      - SERVICE_NAME=${SERVICE_NAME}
+      - PACKAGE_ROOT=${PACKAGE_ROOT}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+      - ./scripts:/data/scripts:ro
+      - ./templates:/data/templates:ro
+      - ./docs:/data/docs
+      - ./reports:/data/reports
+      - ./prompts:/data/prompts
+    user: root
+  weaviate:
+    image: semitechnologies/weaviate:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: "true"
+      PERSISTENCE_DATA_PATH: "./weaviate-data"
+      ENABLE_MODULES: "text2vec-openai"
+      CLUSTER_HOSTNAME: "node1"
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+
+volumes:
+  n8n_data:
+    driver: local
+  weaviate_data:
+    driver: local

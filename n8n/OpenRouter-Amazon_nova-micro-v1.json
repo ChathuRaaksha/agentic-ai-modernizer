@@ -1,0 +1,101 @@
+{
+  "name": "OpenRouter-Amazon_nova-micro-v1",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "666479fa-16e1-478e-a2fb-c492052edb23",
+      "name": "When chat message received",
+      "webhookId": "dc850716-4e96-465e-baa8-c9c128320511"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "7bf2d2ac-af27-4bd1-9f6c-10d5b40558b8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "amazon/nova-micro-v1",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        432,
+        224
+      ],
+      "id": "3ef0f539-965d-407e-9de7-7ea1856a38b9",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dt3uG0WdXz3jr8fB",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "~/.local/bin/q --help-all"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        768,
+        288
+      ],
+      "id": "a8d518b3-4c8e-40c4-ba10-b61bcd9cc653",
+      "name": "Execute Command"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "13333acb-730c-4553-8a6c-3535db1b461a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bbd3d1722e98e3962bcd5cea950891b6f51c84c09edf655bf421deef8d1b79da"
+  },
+  "id": "STS1Rxtqo6RhbgF0",
+  "tags": []
+}

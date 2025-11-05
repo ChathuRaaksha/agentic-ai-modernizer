@@ -1,0 +1,32 @@
+You are assisting with application testing and test generation.
+
+Task:
+Attempt to build and run the application in the current repository.
+Verify that all dependencies install correctly and that the build process completes without errors.
+Run existing unit/integration tests if a test suite is present.
+Identify untested or weakly tested parts of the codebase.
+
+Create additional tests where needed:
+Unit tests for critical functions and modules.
+Integration tests for main workflows.
+Edge-case tests for error handling or unusual inputs.
+Execute the newly created tests.
+
+Capture:
+Build and runtime errors.
+Existing test results.
+Newly created test results.
+Warnings or deprecations from dependencies.
+Stop any lingering processes after checks are complete.
+Produce a report in Markdown named test_report.md including:
+Build status (success/failure, logs if failed).
+Existing test suite results (summary and failing tests).
+Newly created tests (with code snippets, coverage improvements, and results).
+Runtime verification (e.g., app starts and responds correctly).
+Recommendations for fixing detected issues.
+
+Output Requirements:
+Use structured Markdown in test_report.md.
+Include snippets of the new test code that was added.
+Keep explanations concise and actionable.
+Confirm at the end whether the application successfully builds, runs, and passes tests.

@@ -1,0 +1,160 @@
+{
+  "name": "Agentic Modernizer MVP",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ManualTrigger",
+      "name": "Run Modernization",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 200]
+    },
+    {
+      "parameters": {
+        "command": "rm -rf {{$json.WORKDIR}} && mkdir -p {{$json.WORKDIR}} && cd {{$json.WORKDIR}} && git clone --depth=1 --branch {{$json.LEGACY_BRANCH}} {{$json.LEGACY_REPO_URL}} legacy && echo \"Cloned\""
+      },
+      "id": "CloneRepo",
+      "name": "Clone Repo",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [480, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  LEGACY_REPO_URL: $json.LEGACY_REPO_URL || $env.LEGACY_REPO_URL,\n  LEGACY_BRANCH: $json.LEGACY_BRANCH || $env.LEGACY_BRANCH || 'main',\n  WORKDIR: $json.WORKDIR || $env.WORKDIR || '/data/modernizer',\n  STACK: $json.STACK || $env.STACK || 'java',\n  SERVICE_NAME: $json.SERVICE_NAME || $env.SERVICE_NAME || 'legacy-order'\n}];"
+      },
+      "id": "SetupEnv",
+      "name": "Setup Env",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [200, 360]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && bash ../../scripts/analyze_java.sh"
+      },
+      "id": "Analyze",
+      "name": "Analyze (deps/endpoints/db)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [700, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && python3 ../../scripts/gen_mermaid_arch.py --src . --out ../../docs/architecture_before.mmd && python3 ../../scripts/gen_mermaid_er.py --schema ./src/main/resources/schema.sql --out ../../docs/db_before.mmd"
+      },
+      "id": "MermaidBefore",
+      "name": "Generate Mermaid (Before)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [920, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && mvn -q -DskipITs=false -Djacoco.skip=false test && mkdir -p ../../reports/coverage/before && cp -r target/site/jacoco/* ../../reports/coverage/before/ || true"
+      },
+      "id": "CoverageBefore",
+      "name": "Run Tests + Coverage (Before)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1140, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && syft . -o json > ../../reports/sbom_before.json || true"
+      },
+      "id": "SBOM",
+      "name": "SBOM (syft)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1360, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && trivy fs --scanners vuln,secret --format json --output ../../reports/trivy_before.json . || true"
+      },
+      "id": "Trivy",
+      "name": "Vuln Scan (trivy)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1580, 200]
+    },
+    {
+      "parameters": {
+        "command": "echo \"Manual / Semi-automated Amazon Q step here. Use IDE or API to run Q review & upgrade. Commit/PR changes in legacy repo. Then re-run coverage stage after applying patches.\""
+      },
+      "id": "AmazonQ",
+      "name": "Amazon Q (Manual Gate)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1800, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}}/legacy && mvn -q -DskipITs=false -Djacoco.skip=false test && mkdir -p ../../reports/coverage/after && cp -r target/site/jacoco/* ../../reports/coverage/after/ || true && python3 ../../scripts/coverage_delta.py --before ../../reports/coverage/before/jacoco.xml --after ../../reports/coverage/after/jacoco.xml > ../../reports/coverage_delta.json"
+      },
+      "id": "CoverageAfter",
+      "name": "Run Tests + Coverage (After)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2020, 200]
+    },
+    {
+      "parameters": {
+        "command": "cat templates/dockerfile.java21.tpl | sed 's/{{SERVICE_NAME}}/'{{$json.SERVICE_NAME}}'/g' > {{$json.WORKDIR}}/legacy/Dockerfile"
+      },
+      "id": "Dockerfile",
+      "name": "Draft Dockerfile",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2240, 200]
+    },
+    {
+      "parameters": {
+        "command": "mkdir -p {{$json.WORKDIR}}/legacy/k8s && cat templates/k8s_deployment.tpl.yaml | sed 's/{{SERVICE_NAME}}/'{{$json.SERVICE_NAME}}'/g' > {{$json.WORKDIR}}/legacy/k8s/deployment.yaml && cat templates/k8s_service.tpl.yaml | sed 's/{{SERVICE_NAME}}/'{{$json.SERVICE_NAME}}'/g' > {{$json.WORKDIR}}/legacy/k8s/service.yaml && cat templates/k8s_ingress.tpl.yaml | sed 's/{{SERVICE_NAME}}/'{{$json.SERVICE_NAME}}'/g' > {{$json.WORKDIR}}/legacy/k8s/ingress.yaml"
+      },
+      "id": "K8s",
+      "name": "Draft K8s Manifests",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2460, 200]
+    },
+    {
+      "parameters": {
+        "command": "python3 templates/modernization_report.md > /dev/null 2>&1 || true; echo \"\"",
+        "shell": "bash"
+      },
+      "id": "Noop",
+      "name": "Noop (ensure python)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2680, 200]
+    },
+    {
+      "parameters": {
+        "command": "cd {{$json.WORKDIR}} && cp templates/migration_plan.md reports/migration_plan.md && cp templates/modernization_report.md reports/modernization_report.md && echo \"Reports templated\""
+      },
+      "id": "TemplateReports",
+      "name": "Template Reports",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2900, 200]
+    }
+  ],
+  "connections": {
+    "Run Modernization": { "main": [[ { "node": "Setup Env", "type": "main", "index": 0 } ]] },
+    "Setup Env": { "main": [[ { "node": "Clone Repo", "type": "main", "index": 0 } ]] },
+    "Clone Repo": { "main": [[ { "node": "Analyze (deps/endpoints/db)", "type": "main", "index": 0 } ]] },
+    "Analyze (deps/endpoints/db)": { "main": [[ { "node": "Generate Mermaid (Before)", "type": "main", "index": 0 } ]] },
+    "Generate Mermaid (Before)": { "main": [[ { "node": "Run Tests + Coverage (Before)", "type": "main", "index": 0 } ]] },
+    "Run Tests + Coverage (Before)": { "main": [[ { "node": "SBOM (syft)", "type": "main", "index": 0 } ]] },
+    "SBOM (syft)": { "main": [[ { "node": "Vuln Scan (trivy)", "type": "main", "index": 0 } ]] },
+    "Vuln Scan (trivy)": { "main": [[ { "node": "Amazon Q (Manual Gate)", "type": "main", "index": 0 } ]] },
+    "Amazon Q (Manual Gate)": { "main": [[ { "node": "Run Tests + Coverage (After)", "type": "main", "index": 0 } ]] },
+    "Run Tests + Coverage (After)": { "main": [[ { "node": "Draft Dockerfile", "type": "main", "index": 0 } ]] },
+    "Draft Dockerfile": { "main": [[ { "node": "Draft K8s Manifests", "type": "main", "index": 0 } ]] },
+    "Draft K8s Manifests": { "main": [[ { "node": "Noop (ensure python)", "type": "main", "index": 0 } ]] },
+    "Noop (ensure python)": { "main": [[ { "node": "Template Reports", "type": "main", "index": 0 } ]] }
+  },
+  "pinData": {}
+}

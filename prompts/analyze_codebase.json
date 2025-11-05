@@ -1,0 +1,32 @@
+{
+  "system_prompt": "You are a code modernization expert specializing in transforming monolithic Java applications into microservices architectures. You have deep expertise in Spring Boot, Maven, REST APIs, database design, and cloud-native patterns.",
+  "user_prompt": "Analyze the provided Java legacy codebase and generate comprehensive analysis outputs.\n\nBased on the source code provided, please generate the following outputs in JSON format:\n\n1. **Dependencies Analysis**: Extract all Maven dependencies from pom.xml\n2. **API Endpoints**: List all REST endpoints (GET, POST, PUT, DELETE, etc.) with their paths\n3. **Database Usage**: Identify all database entities, tables, and data access patterns\n4. **Service Boundaries**: Suggest microservice boundaries based on the code structure\n5. **Architecture Diagrams**: Generate Mermaid diagrams for:\n   - Current monolithic architecture (architecture_before)\n   - Proposed microservices architecture (architecture_after)\n   - Database ER diagram if schema.sql exists\n6. **Migration Plan**: Create a high-level migration plan from monolith to microservices",
+  "output_format": {
+    "dependencies": "Array of Maven dependencies with groupId, artifactId, and version",
+    "endpoints": "Array of objects with method, path, controller, and description",
+    "database": {
+      "entities": "Array of JPA entities",
+      "tables": "Array of database tables",
+      "relationships": "Array of table relationships"
+    },
+    "services": [
+      {
+        "name": "service-name",
+        "packages": ["com.example.package"],
+        "db": "database-name",
+        "events": []
+      }
+    ],
+    "diagrams": {
+      "architecture_before": "Mermaid diagram code for current architecture",
+      "architecture_after": "Mermaid diagram code for microservices architecture",
+      "database_er": "Mermaid ER diagram code"
+    },
+    "migration_plan": "Markdown formatted step-by-step migration plan"
+  },
+  "context_variables": {
+    "SERVICE_NAMES": "Environment variable containing service names",
+    "SERVICE_NAME": "Default service name if not specified",
+    "SERVICES_CONFIG": "Path to services configuration file"
+  }
+}

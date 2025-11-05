@@ -1,0 +1,35 @@
+{
+  "system_prompt": "You are a microservices architect expert in domain-driven design and service boundary identification.",
+  "user_prompt": "Analyze the codebase and identify optimal service boundaries for microservices decomposition.\n\nConsider the following factors:\n1. **Business Capabilities**: Group related business functions\n2. **Data Cohesion**: Keep related data together\n3. **Transaction Boundaries**: Minimize distributed transactions\n4. **Team Ownership**: Services should be manageable by small teams\n5. **Communication Patterns**: Minimize inter-service communication\n\nFor each identified service, provide:\n- Service name (kebab-case)\n- Java packages that belong to this service\n- Database/schema requirements\n- Events it publishes/consumes\n- API endpoints it exposes\n- Dependencies on other services",
+  "service_patterns": [
+    {
+      "pattern": "User Management",
+      "typical_packages": ["user", "auth", "account", "profile"],
+      "typical_endpoints": ["/users", "/auth", "/profile"]
+    },
+    {
+      "pattern": "Product Catalog",
+      "typical_packages": ["product", "catalog", "inventory"],
+      "typical_endpoints": ["/products", "/categories", "/inventory"]
+    },
+    {
+      "pattern": "Order Management",
+      "typical_packages": ["order", "cart", "checkout"],
+      "typical_endpoints": ["/orders", "/cart", "/checkout"]
+    },
+    {
+      "pattern": "Payment Processing",
+      "typical_packages": ["payment", "billing", "invoice"],
+      "typical_endpoints": ["/payments", "/invoices"]
+    },
+    {
+      "pattern": "Notification Service",
+      "typical_packages": ["notification", "email", "sms"],
+      "typical_endpoints": ["/notifications", "/webhooks"]
+    }
+  ],
+  "naming_conventions": {
+    "service_names": "Use kebab-case (e.g., user-service, order-service)",
+    "avoid": ["generic names like 'service1', 'service2'", "overly long names", "abbreviations"]
+  }
+}
